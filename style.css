@@ -1,8 +1,17 @@
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  overflow: hidden;
 }
 
+/* o jogo continua em 640x480, mas a imagem cresce até caber na janela */
 canvas {
   display: block;
+  width: 100vw !important;
+  height: 100vh !important;
+  object-fit: contain;
+  image-rendering: pixelated;
 }

@@ -1,23 +1,21 @@
 class TelaFinal {
-  constructor(fonte, titulo, corTitulo, subtitulo) {
-    this.fonte = fonte;
-    this.titulo = titulo;
-    this.corTitulo = corTitulo;
-    this.subtitulo = subtitulo;
+  constructor(imagem) {
+    this.imagem = imagem;
   }
 
+  // a imagem ocupa a tela toda, sem esticar
   desenhar() {
     background(0);
-    textAlign(CENTER, CENTER);
 
-    fill(this.corTitulo);
-    textFont(this.fonte);
-    textSize(44);
-    text(this.titulo, width / 2, height / 2 - 30);
+    let escala = Math.min(
+      width / this.imagem.width,
+      height / this.imagem.height,
+    );
+    let largura = this.imagem.width * escala;
+    let altura = this.imagem.height * escala;
+    let x = (width - largura) / 2;
+    let y = (height - altura) / 2;
 
-    fill("white");
-    textFont("Arial");
-    textSize(20);
-    text(this.subtitulo, width / 2, height / 2 + 50);
+    image(this.imagem, x, y, largura, altura);
   }
 }

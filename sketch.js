@@ -2,13 +2,15 @@ let cenario, aluno, professor, coordenadora;
 let arquivoMapa;
 let tilesetCenario, tileset;
 let imagensAluno, imagensProfessor, imagensCoordenadora;
-let fonteNosifer;
+let imagemMorte, imagemEscapou;
 let musica;
 let dialogo;
 let congelar;
 let tela;
 let contador, escuridao;
-let avisoColetar, avisoParalisia;
+let avisoColetar;
+let somPasso;
+let dialogoParalisia;
 let caminho;
 let mapaEscola;
 let mostrarMapa;
@@ -32,7 +34,8 @@ async function setup() {
 
   arquivoMapa = await loadJSON("mapa_completo.json");
   tilesetCenario = await loadImage("tileset.png");
-  fonteNosifer = await loadFont("assets/Nosifer-Regular.ttf");
+  imagemMorte = await loadImage("assets/Voce_Morreu.png");
+  imagemEscapou = await loadImage("assets/Voce_Escapou.png");
   mapaEscola = new MapaEscola(await loadImage("assets/Mapa_da_Escola.png"));
 
   imagensAluno = {
@@ -64,24 +67,18 @@ async function setup() {
   contador = new ContadorProvas(10, 10, 130, 30);
   escuridao = new Escuridao(width, height, 0.9);
   avisoColetar = new Aviso(width - 200, 10, 190, 30);
-  avisoParalisia = new Aviso(width - 200, 50, 190, 30);
-  telaMorte = new TelaFinal(
-    fonteNosifer,
-    "Você morreu!",
-    "red",
-    "Tente novamente apertando R",
-  );
-  telaEscapou = new TelaFinal(
-    fonteNosifer,
-    "Você Escapou!",
-    "#00c800",
-    "Feito por Anthony, Iago e Michel",
-  );
+  telaMorte = new TelaFinal(imagemMorte);
+  telaEscapou = new TelaFinal(imagemEscapou);
 
   // o navegador só deixa tocar áudio depois que o jogador aperta uma tecla
   musica = createAudio("assets/Trilha_Sonora.mp3");
   musica.hide();
-  musica.volume(0.6);
+  musica.volume(0.35);
+
+  // barulho de passo do professor: fica mais alto quando ele está perto
+  let audioPasso = createAudio("assets/Som_de_Passo.mp3");
+  audioPasso.hide();
+  somPasso = new SomPasso(audioPasso, 40);
 
   novoJogo();
 }
@@ -137,6 +134,7 @@ function novoJogo() {
   );
   dialogo = new Dialogo(10, height - 80, 10, width, height, "");
   congelar = false;
+  dialogoParalisia = false;
   mostrarMapa = false;
   tela = "jogo";
 }
@@ -193,6 +191,7 @@ function draw() {
   background(220);
   dialogo.atualizar();
   aluno.atualizar();
+  atualizarDialogoParalisia();
   professor.atualizar(prova.getColetadas());
   coordenadora.atualizar(rapido);
 
@@ -229,9 +228,6 @@ function desenharAvisos() {
     avisoColetar.desenhar("Digite E para coletar");
   }
 
-  if (aluno.estaParalisado()) {
-    avisoParalisia.desenhar("Paralisado!");
-  }
 }
 
 function getBlocoAluno() {
@@ -243,8 +239,29 @@ function getBlocoAluno() {
 }
 
 function moverProfessor() {
-  professor.mover(caminho, getBlocoAluno(), getBloco(coordenadora));
+  let andou = professor.mover(
+    caminho,
+    getBlocoAluno(),
+    getBloco(coordenadora),
+  );
   verificarBlocoInimigo(professor);
+
+  if (andou) tocarSomPasso();
+}
+
+function tocarSomPasso() {
+  let bloco = getBlocoAluno();
+
+  if (professor.mundo != bloco.mundo) {
+    somPasso.tocarAbafado();
+    return;
+  }
+
+  let distancia =
+    Math.abs(professor.linha - bloco.linha) +
+    Math.abs(professor.coluna - bloco.coluna);
+
+  somPasso.tocar(distancia);
 }
 
 function moverCoordenadora(rapido) {
@@ -338,6 +355,20 @@ function verificarEncontros() {
   ) {
     aluno.paralisar(5000);
     coordenadora.irEmbora(caminho, bloco);
+
+    // o diálogo some sozinho quando a paralisia acaba
+    dialogo.setTexto(["Não pode correr no corredor!"]);
+    dialogo.setExibirAviso(false);
+    dialogo.exibir();
+    dialogoParalisia = true;
+  }
+}
+
+function atualizarDialogoParalisia() {
+  if (dialogoParalisia && !aluno.estaParalisado()) {
+    dialogo.ocultar();
+    dialogo.setExibirAviso(true);
+    dialogoParalisia = false;
   }
 }
 
@@ -369,6 +400,7 @@ function entrarPortao() {
   if (portao.podeEntrar(coletadas, total)) {
     tela = "escapou";
   } else {
+    dialogo.setExibirAviso(true);
     dialogo.setTexto(portao.getMensagem(coletadas, total));
     dialogo.executarAcao(
       () => (congelar = true),
@@ -381,6 +413,11 @@ function keyPressed(event) {
   // a trilha sonora começa na primeira tecla e fica em loop
   if (musica.elt.paused) {
     musica.loop();
+  }
+
+  // F liga e desliga a tela cheia do navegador
+  if (key == "f" || key == "F") {
+    fullscreen(!fullscreen());
   }
 
   if (tela == "morte") {

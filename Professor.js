@@ -74,7 +74,7 @@ class Professor {
       bloqueado,
     );
 
-    if (proximo == null) return;
+    if (proximo == null) return false;
 
     if (proximo.mundo == this.mundo) {
       if (proximo.linha < this.linha) this.personagem.cima();
@@ -84,6 +84,8 @@ class Professor {
     }
 
     this.setPosicao(proximo.mundo, proximo.linha, proximo.coluna);
+
+    return true;
   }
 
   desenhar() {

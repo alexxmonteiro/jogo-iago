@@ -20,6 +20,7 @@ class Dialogo {
 
     this.indiceTexto = 0;
     this.oculta = true;
+    this.exibirAviso = true;
   }
 
   executarAcao(callbackInicio, callbackFim) {
@@ -40,6 +41,10 @@ class Dialogo {
 
   setTexto(texto) {
     this.texto = texto;
+  }
+
+  setExibirAviso(exibirAviso) {
+    this.exibirAviso = exibirAviso;
   }
 
   isOculta() {
@@ -83,6 +88,7 @@ class Dialogo {
 
     if (!this.oculta) {
       fill("black");
+      textSize(20);
 
       let textoAtual = this.texto[this.indiceTexto];
       this.desenharTexto(
@@ -91,14 +97,18 @@ class Dialogo {
         this.x + this.margemX,
         this.y + this.margemY,
       );
-      let xMsg = this.larguraTela - 2 * this.margemX;
-      let yMsg = this.alturaTela - 2 * this.margemY;
-      this.desenharTexto(
-        "Pressione ESPAÇO para sair",
-        Dialogo.INF_DIR,
-        xMsg,
-        yMsg,
-      );
+
+      if (this.exibirAviso) {
+        textSize(12);
+        let xMsg = this.larguraTela - 2 * this.margemX;
+        let yMsg = this.alturaTela - 2 * this.margemY;
+        this.desenharTexto(
+          "Pressione ESPAÇO para sair",
+          Dialogo.INF_DIR,
+          xMsg,
+          yMsg,
+        );
+      }
     }
   }
 
