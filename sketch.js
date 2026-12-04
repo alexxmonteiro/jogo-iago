@@ -17,6 +17,7 @@ let mostrarMapa;
 let pocaDagua, estudo, prova, portao;
 let telaMorte, telaEscapou;
 let mundos = {};
+let teclas = {};
 
 let tamanho = 48;
 let quadros = 4;
@@ -293,16 +294,16 @@ function mover() {
   let linha = cenario.getLinha();
   let coluna = cenario.getColuna();
 
-  if (keyIsDown(UP_ARROW)) {
+  if (keyIsDown(UP_ARROW) || teclas["KeyW"]) {
     aluno.cima();
     cenario.cima();
-  } else if (keyIsDown(DOWN_ARROW)) {
+  } else if (keyIsDown(DOWN_ARROW) || teclas["KeyS"]) {
     aluno.baixo();
     cenario.baixo();
-  } else if (keyIsDown(LEFT_ARROW)) {
+  } else if (keyIsDown(LEFT_ARROW) || teclas["KeyA"]) {
     aluno.esquerda();
     cenario.esquerda();
-  } else if (keyIsDown(RIGHT_ARROW)) {
+  } else if (keyIsDown(RIGHT_ARROW) || teclas["KeyD"]) {
     aluno.direita();
     cenario.direita();
   }
@@ -409,7 +410,12 @@ function entrarPortao() {
   }
 }
 
+function keyReleased(event) {
+  teclas[event.code] = false;
+}
+
 function keyPressed(event) {
+  teclas[event.code] = true;
   // a trilha sonora começa na primeira tecla e fica em loop
   if (musica.elt.paused) {
     musica.loop();
